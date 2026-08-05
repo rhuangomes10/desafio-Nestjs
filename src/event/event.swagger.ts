@@ -1,5 +1,12 @@
 import { applyDecorators } from '@nestjs/common';
-import { ApiOperation, ApiParam, ApiResponse } from '@nestjs/swagger';
+import { ApiOperation, ApiParam, ApiQuery, ApiResponse } from '@nestjs/swagger';
+
+ApiQuery({
+  name: 'userId',
+  description: 'Filtra os eventos pelo usuário (UUID).',
+  required: false,
+  type: 'string',
+})
 
 export function ApiDocumentationCreateEvent() {
   return applyDecorators(
@@ -43,7 +50,7 @@ export function ApiDocumentationCreateEvent() {
     }),
     ApiResponse({
       status: 400,
-      description: 'Erro de validação nos dados do evento.',
+      description: 'Erro de validação nos dados do evento (ex: data de término anterior à data de início, data no passado ou conflito de horário).',
     }),
     ApiResponse({
       status: 404,
@@ -237,6 +244,39 @@ export function ApiDocumentationDeleteEvent() {
     ApiResponse({
       status: 200,
       description: 'Evento removido com sucesso.',
+    }),
+    ApiResponse({
+      status: 404,
+      description: 'Evento não encontrado.',
+    }),
+    ApiResponse({
+      status: 500,
+      description: 'Erro interno do servidor.',
+    }),
+  );
+}
+
+
+export function ApiDocumentationCancelEvent() {
+  return applyDecorators(
+    ApiOperation({
+      summary: 'Cancela um evento.',
+      description:
+        'Atualiza o status do evento para CANCELED sem excluí-lo do banco de dados.',
+    }),
+    ApiParam({
+      name: 'id',
+      description: 'ID do evento a ser cancelado.',
+      required: true,
+      type: 'string',
+    }),
+    ApiResponse({
+      status: 200,
+      description: 'Evento cancelado com sucesso.',
+    }),
+    ApiResponse({
+      status: 400,
+      description: 'O evento já está cancelado/finalizado (COMPLETED) e não pode ser cancelado.',
     }),
     ApiResponse({
       status: 404,

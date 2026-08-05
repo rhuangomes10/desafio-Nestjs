@@ -1,10 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
-import {
-  IsDateString,
-  IsEmail,
-  IsNotEmpty,
-  IsString,
-} from 'class-validator';
+import { Type } from 'class-transformer';
+import { IsDate, IsEmail, IsNotEmpty, IsString } from 'class-validator';
 
 export class CreateUserDto {
   @ApiProperty({
@@ -34,6 +30,7 @@ export class CreateUserDto {
     example: '2000-05-20',
     description: 'Data de nascimento',
   })
-  @IsDateString({}, { message: 'A data de nascimento deve estar no formato YYYY-MM-DD.' })
-  birthDate!: string;
+  @Type(() => Date)
+  @IsDate({ message: 'A data de nascimento deve ser uma data válida.' })
+  birthDate!: Date;
 }

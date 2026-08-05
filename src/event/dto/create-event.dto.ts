@@ -1,8 +1,8 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { EventStatus } from '../../generated/prisma/enums';
-
+import { Type } from 'class-transformer';
 import {
-  IsDateString,
+  IsDate,
   IsEnum,
   IsNotEmpty,
   IsOptional,
@@ -31,25 +31,17 @@ export class CreateEventDto {
     example: '2026-08-10T09:00:00.000Z',
     description: 'Data e hora de início do evento',
   })
-  @IsDateString(
-    {},
-    {
-      message: 'A data de início deve estar em um formato válido.',
-    },
-  )
-  startDateTime!: string;
+  @Type(() => Date)
+  @IsDate({ message: 'A data de início deve ser uma data válida.' })
+  startDateTime!: Date;
 
   @ApiProperty({
     example: '2026-08-10T10:00:00.000Z',
     description: 'Data e hora de término do evento',
   })
-  @IsDateString(
-    {},
-    {
-      message: 'A data de término deve estar em um formato válido.',
-    },
-  )
-  endDateTime!: string;
+  @Type(() => Date)
+  @IsDate({ message: 'A data de término deve ser uma data válida.' })
+  endDateTime!: Date;
 
   @ApiPropertyOptional({
     enum: EventStatus,
